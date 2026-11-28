@@ -72,7 +72,7 @@ GitHub Actions 将自动：
 
 添加以下链接到 README：
 
-- PyPI: https://pypi.org/project/kimi-monitor/
+- PyPI (发布后): https://pypi.org/project/kimi-monitor/
 - Documentation: https://github.com/YOUR_USERNAME/kimi-usage-monitor#readme
 - Issues: https://github.com/YOUR_USERNAME/kimi-usage-monitor/issues
 

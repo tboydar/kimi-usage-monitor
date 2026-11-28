@@ -257,9 +257,9 @@ def main(
         if once:
             usage = monitor.run_once()
             if usage:
-                # Check if usage is empty (Kimi Code API limitation)
+                # Check if usage is empty (Kimi Code usage query is not implemented)
                 if usage.total_quota == 0 and monitor.api.provider == "kimicode":
-                    click.echo("⚠️  Kimi Code API does not support usage queries / Kimi Code API 不支援使用查詢")
+                    click.echo("⚠️  Kimi Code usage queries are not implemented yet / 尚未實作 Kimi Code 用量查詢")
                     click.echo("ℹ️  You can still use kimi-cli normally / 你仍可以正常使用 kimi-cli")
                     sys.exit(0)
                 monitor.print_summary(usage)

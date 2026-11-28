@@ -15,8 +15,8 @@
 ```bash
 cd kimi-usage-monitor
 
-# 添加远程仓库 (替换 eugene 为你的 GitHub 用户名)
-git remote add origin https://github.com/eugene/kimi-usage-monitor.git
+# 添加远程仓库（本仓库使用 tboydar 账号）
+git remote add origin https://github.com/tboydar/kimi-usage-monitor.git
 
 # 推送到 main 分支
 git branch -M main
@@ -25,7 +25,7 @@ git push -u origin main
 
 ## 步骤 3: 验证
 
-访问 `https://github.com/eugene/kimi-usage-monitor` 确认代码已推送成功。
+访问 `https://github.com/tboydar/kimi-usage-monitor` 确认代码已推送成功。
 
 ## 步骤 4: 发布到 PyPI (可选)
 
@@ -40,7 +40,7 @@ git push -u origin main
 
 ### 4.2 添加 GitHub Secret
 
-1. 访问 `https://github.com/eugene/kimi-usage-monitor/settings/secrets/actions`
+1. 访问 `https://github.com/tboydar/kimi-usage-monitor/settings/secrets/actions`
 2. 点击 "New repository secret"
 3. Name: `PYPI_API_TOKEN`
 4. Secret: 粘贴刚才复制的 PyPI token

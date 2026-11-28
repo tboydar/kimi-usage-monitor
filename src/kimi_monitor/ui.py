@@ -188,13 +188,13 @@ class KimiUI:
         if usage.total_quota == 0:
             table.add_row(
                 "Status",
-                "No usage data available / 無可用使用資料",
+                "No usage data available / 無可用用量資料",
                 "",
                 style="warning",
             )
             table.add_row(
                 "Note",
-                "API may not support usage query / API 可能不支援使用查詢",
+                "Usage query may be unsupported or unimplemented / 用量查詢可能不受支援或尚未實作",
                 "",
                 style="dim",
             )

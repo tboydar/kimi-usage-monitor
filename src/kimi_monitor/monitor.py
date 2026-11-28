@@ -111,14 +111,14 @@ class KimiMonitor:
         
         self.ui.print_success("Connected to Kimi API!")
         
-        # 檢查是否支援使用量查詢 / Check if usage query is supported
+        # 檢查 Kimi Code 用量查詢狀態 / Check Kimi Code usage query status
         usage = self.api.get_usage()
         if usage.total_quota == 0 and self.api.provider == "kimicode":
-            self.ui.print_warning("Kimi Code API does not support usage queries / Kimi Code API 不支援使用查詢")
-            self.ui.print_info("OAuth tokens cannot access usage endpoints / OAuth token 無法存取使用量端點")
+            self.ui.print_warning("Kimi Code usage queries are not implemented yet / 尚未實作 Kimi Code 用量查詢")
+            self.ui.print_info("The current version does not call the Kimi Code /usages endpoint / 目前版本尚未呼叫 Kimi Code /usages 端點")
             self.ui.print_info("\nTo see your usage:")
-            self.ui.print_info("  1. Visit https://platform.moonshot.cn/console/account")
-            self.ui.print_info("  2. Or use Moonshot API Key instead of kimi-cli OAuth")
+            self.ui.print_info("  1. Run /usage inside upstream kimi-cli / 在上游 kimi-cli 內執行 /usage")
+            self.ui.print_info("  2. Or use a Moonshot API key with this tool / 或搭配本工具使用 Moonshot API Key")
             self.ui.print_info("\n你仍可以正常使用 kimi-cli / You can still use kimi-cli normally")
             
             # 顯示可用資訊 / Show available info

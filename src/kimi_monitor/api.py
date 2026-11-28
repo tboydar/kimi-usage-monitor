@@ -194,8 +194,7 @@ class KimiAPI:
             return usage
             
         except KimiAPIError:
-            # If API fails, try to get from response headers in recent requests
-            # or return empty data
+            # If the API request fails, return empty usage data
             logger.warning("Failed to fetch usage from API, returning default")
             return UsageData()
     

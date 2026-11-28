@@ -52,9 +52,9 @@ kimi-usage = "kimi_monitor.cli:main"
 km = "kimi_monitor.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/eugene/kimi-usage-monitor"
-Repository = "https://github.com/eugene/kimi-usage-monitor"
-Issues = "https://github.com/eugene/kimi-usage-monitor/issues"
+Homepage = "https://github.com/tboydar/kimi-usage-monitor"
+Repository = "https://github.com/tboydar/kimi-usage-monitor"
+Issues = "https://github.com/tboydar/kimi-usage-monitor/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kimi_monitor"]
