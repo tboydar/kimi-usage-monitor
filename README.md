@@ -285,6 +285,21 @@ kimi-monitor --theme classic
 
 ---
 
+## Quota boundaries / 額度警示的邊界
+
+For a total quota of 100, compare these four synthetic readings with the [`UsageData` model](https://github.com/tboydar/kimi-usage-monitor/blob/cbb2fcde7a1dfea239c0f4c84b453ae96d8d0a7c/src/kimi_monitor/models.py). The status uses the unrounded percentage remaining, calculated from `used_quota` and `total_quota`.
+
+| Used / 已用 | Remaining / 剩餘 | `status` |
+| --- | --- | --- |
+| 70 | 30% | `healthy` |
+| 71 | 29% | `warning` |
+| 90 | 10% | `warning` |
+| 91 | 9% | `critical` |
+
+模型用「小於」判斷門檻，所以剩 10% 時仍屬警告。若 `total_quota` 為零或負數，模型會回傳 0% 已用、100% 剩餘。遇到這個組合，應先確認總額度是否取得成功，再判讀 `healthy`。
+
+---
+
 ## 🛠️ Development / 開發
 
 ### Setup Development Environment / 設定開發環境
