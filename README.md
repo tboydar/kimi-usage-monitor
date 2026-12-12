@@ -1,49 +1,16 @@
-# 🌙 Kimi CLI Usage Monitor
+# Kimi CLI Usage Monitor
 
-<p align="center">
-  <b>A beautiful real-time terminal monitoring tool for Kimi AI usage</b><br>
-  <b>美麗的即時終端監控工具，用於監控 Kimi AI 使用量</b>
-</p>
+Track Moonshot API quotas and usage in the terminal. Run a single check or leave the Rich dashboard open for periodic updates.
 
----
+用終端機查詢 Moonshot API 的額度與使用量，可單次查詢或定時更新儀表板。
 
-## 🎯 API Support / API 支援狀況
+| Provider / 服務 | Status / 支援範圍 |
+|---|---|
+| Moonshot CN · `api.moonshot.cn` | Queries `/users/me` for quota fields · 查詢帳號額度欄位 |
+| Moonshot Global · `api.moonshot.ai` | Same parser, international endpoint · 使用國際端點 |
+| Kimi Code · `api.kimi.com` | OAuth detection only · 可偵測認證，尚未實作訂閱用量查詢 |
 
-> ⚠️ **Please read this carefully before using!**
-> ⚠️ **使用前請仔細閱讀！**
-
-### ✅ Supported / 支援
-
-| API / 接口 | Endpoint | Usage Query / 使用量查詢 | Note |
-|-----------|----------|-------------------------|------|
-| **Moonshot API** | `api.moonshot.cn` | ✅ **Implemented / 已實作** | Requires `MOONSHOT_API_KEY` / 需要 `MOONSHOT_API_KEY` |
-| **Moonshot Global** | `api.moonshot.ai` | ✅ **Implemented / 已實作** | International endpoint / 國際端點 |
-
-> “Implemented” means this repository contains the request/parsing path; live results still depend on the API returning the fields expected by `src/kimi_monitor/api.py`.<br>
-> 「Implemented」表示本 repo 已實作請求與解析流程；實際結果仍取決於 API 是否回傳 `src/kimi_monitor/api.py` 預期的欄位。
-
-### ❌ Not Supported by This Tool / 本工具尚未支援
-
-| API / 接口 | Endpoint | Usage Query / 使用量查詢 | Note |
-|-----------|----------|-------------------------|------|
-| **Kimi Code API** | `api.kimi.com/coding/v1` | ❌ **Not in this tool / 本工具未實作** | This tool currently probes `/users/me`; upstream `kimi-cli` uses `/usages`, which is not implemented here yet / 本工具目前只查 `/users/me`；上游 `kimi-cli` 使用 `/usages`，但尚未在此實作 |
-
-### Quick Check / 快速檢查
-
-```bash
-# If you use kimi-cli OAuth / 如果使用 kimi-cli OAuth
-kimi-monitor
-# → Cannot display Kimi Code usage in the current version
-# → 目前版本無法顯示 Kimi Code 用量
-
-# If you use Moonshot API Key / 如果使用 Moonshot API Key
-export MOONSHOT_API_KEY="sk-..."
-kimi-monitor
-# → Should show usage statistics when the API returns the expected fields
-# → API 回傳預期欄位時會顯示使用統計 ✓
-```
-
----
+[Install / 安裝](#-installation--安裝) · [Quick start / 快速開始](#-quick-start--快速開始) · [Provider options / 端點](#provider-options--提供商選項) · [FAQ / 常見問題](#-faq--常見問題)
 
 <p align="center">
   <a href="https://github.com/tboydar/kimi-usage-monitor">
@@ -59,7 +26,11 @@ kimi-monitor
 
 ---
 
-## 📸 Screenshot / 截圖
+## Example output / 示意畫面
+
+Sample data only. Available fields depend on the API response.
+
+以下為示例資料。可顯示的欄位取決於服務回應。
 
 ```
 🌙 Kimi Usage Monitor
@@ -149,7 +120,10 @@ Upstream `kimi-cli` added a `/usage` command in [PR #487](https://github.com/Moo
 ```bash
 git clone https://github.com/tboydar/kimi-usage-monitor.git
 cd kimi-usage-monitor
-pip install .
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+kimi-monitor --version
 ```
 
 For development / 開發用途：
@@ -158,45 +132,36 @@ For development / 開發用途：
 pip install -e ".[dev]"
 ```
 
-### PyPI (after first publication) / PyPI（首次發布後）
+The commands above use a POSIX shell and install the local checkout in a virtual environment. `--version` checks the entry point without contacting a provider.
 
-> ℹ️ `kimi-monitor` is not published on PyPI yet (the PyPI JSON API returned 404 when checked on 2026-11-28). Use the source installation above until a release is uploaded.<br>
-> ℹ️ `kimi-monitor` 尚未發布到 PyPI（2026-11-28 檢查時 PyPI JSON API 回應 404）。在版本上傳前，請使用上方原始碼安裝方式。
-
-```bash
-pip install kimi-monitor
-# Or with uv / 或使用 uv
-uv tool install kimi-monitor
-```
+以上指令適用於 POSIX shell，會在虛擬環境中安裝本機版本。`--version` 可離線確認安裝結果。
 
 ---
 
 ## 📖 Quick Start / 快速開始
 
-### 1. Set API Key / 設定 API 金鑰
+### 1. Set an API key / 設定 API 金鑰
+
+Use a secret manager to set `MOONSHOT_API_KEY` or enter it in Bash without storing the value in your command history. If both variables are set, `KIMI_API_KEY` takes precedence.
+
+可由密碼管理器提供 `MOONSHOT_API_KEY`，或在 Bash 執行下列指令後再輸入金鑰，避免金鑰出現在命令紀錄。同時設定兩者時，`KIMI_API_KEY` 的優先順序較高。
 
 ```bash
-# Get a Moonshot API key from / 從以下網站取得 Moonshot API Key:
-# https://platform.moonshot.cn
-
-export MOONSHOT_API_KEY="sk-..."
-# KIMI_API_KEY is also supported / 也支援 KIMI_API_KEY:
-# export KIMI_API_KEY="sk-..."
+read -r -s -p "Moonshot API key: " MOONSHOT_API_KEY
+printf '\n'
+export MOONSHOT_API_KEY
 ```
 
-If `kimi-cli` is installed and logged in, the monitor can detect its OAuth credentials automatically. However, the current version does not implement the Kimi Code `/usages` endpoint, so those credentials cannot produce a usage display here.
-
-若已安裝並登入 `kimi-cli`，監控工具可自動偵測 OAuth 憑證；但目前版本尚未實作 Kimi Code `/usages` 端點，因此無法用這些憑證產生用量畫面。
-
-### 2. Run Monitor / 執行監控
+### 2. Check once, then monitor / 先單次查詢再啟動監控
 
 ```bash
-# Start real-time monitoring / 開始即時監控
+kimi-monitor --once
 kimi-monitor
-
-# Or use short alias / 或使用短別名
-km
 ```
+
+Press `Ctrl+C` to stop. Use `unset MOONSHOT_API_KEY` when finished. Check the saved `base_url` before switching providers. Only use trusted endpoints because they receive the authorization header.
+
+按 `Ctrl+C` 停止。用完可執行 `unset MOONSHOT_API_KEY` 清除本次設定。切換服務前先確認已儲存的 `base_url`，請只使用可信任的端點，因為請求會附帶認證標頭。
 
 ---
 
@@ -225,8 +190,8 @@ kimi-monitor --refresh-rate 5
 # Run once and exit / 執行一次後退出
 kimi-monitor --once
 
-# Use Kimi Code API / 使用 Kimi Code API
-kimi-monitor --provider kimicode
+# Check local Kimi CLI authentication / 檢查本機認證，無法查詢 Kimi Code 用量
+kimi-monitor --check-kimicli
 ```
 
 ### More Options / 更多選項
@@ -266,6 +231,10 @@ CLI 的 `--plan` 接受以下值，但目前版本只會將選擇存入 `Config`
 | `moonshot` | https://api.moonshot.cn/v1 | China endpoint / 中國端點 |
 | `moonshot-global` | https://api.moonshot.ai/v1 | Global endpoint / 全球端點 |
 | `kimicode` | https://api.kimi.com/coding/v1 | Usage query not implemented in this tool / 本工具尚未實作用量查詢 |
+
+`--base-url` takes precedence over the saved `base_url`. Both take precedence over `--provider` when the CLI selects the endpoint for a Moonshot API key. Never include credentials in a URL.
+
+使用 Moonshot API 金鑰時，端點設定依序採用 `--base-url`、已儲存的 `base_url`、`--provider`。請勿在網址中加入憑證。
 
 ### Configuration File / 設定檔
 
@@ -634,7 +603,7 @@ kimi-monitor --clear
 ### Can I use a custom API endpoint? / 可以使用自訂 API 端點嗎？
 
 ```bash
-kimi-monitor --base-url "https://api.example.com/v1"
+kimi-monitor --base-url "https://api.moonshot.ai/v1" --once
 ```
 
 ---

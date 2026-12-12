@@ -176,9 +176,6 @@ class KimiCLIAuth:
         
         if cls.is_authenticated():
             print("✅ Authenticated / 已認證")
-            token_preview = cls._get_oauth_token()
-            if token_preview:
-                print(f"   Token: {token_preview[:20]}...{token_preview[-4:]}")
         else:
             print("❌ Not authenticated / 未認證")
             print("   Run: kimi login")

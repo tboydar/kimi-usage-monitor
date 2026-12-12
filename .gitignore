@@ -97,6 +97,8 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/
@@ -131,6 +133,7 @@ dmypy.json
 
 # OS
 .DS_Store
+._*
 Thumbs.db
 
 # Project specific

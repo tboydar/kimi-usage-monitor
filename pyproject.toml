@@ -9,9 +9,6 @@ description = "A beautiful real-time terminal monitoring tool for Kimi AI usage 
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.9"
-authors = [
-    {name = "Kimi User", email = "user@example.com"}
-]
 keywords = ["kimi", "moonshot", "ai", "usage", "monitor", "cli"]
 classifiers = [
     "Development Status :: 4 - Beta",

@@ -106,6 +106,7 @@ class TestKimiCLIAuthGetAPIKey:
         monkeypatch.delenv("KIMI_API_KEY", raising=False)
         monkeypatch.delenv("MOONSHOT_API_KEY", raising=False)
         
+        monkeypatch.setattr(KimiCLIAuth, "KIMI_CONFIG_DIR", tmp_path)
         cred_dir = tmp_path / "credentials"
         cred_dir.mkdir()
         
@@ -233,6 +234,8 @@ class TestKimiCLIAuthPrintStatus:
         captured = capsys.readouterr()
         assert "installed" in captured.out or "已安裝" in captured.out
         assert "Authenticated" in captured.out or "已認證" in captured.out
+        assert "Token:" not in captured.out
+        assert "eyJvalid_token" not in captured.out + captured.err
     
     def test_print_status_not_installed(self, tmp_path, capsys):
         """Test printing status when not installed."""
