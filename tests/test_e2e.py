@@ -9,7 +9,22 @@ from click.testing import CliRunner
 import json
 
 from kimi_monitor.cli import main
-from kimi_monitor import __version__
+from kimi_monitor import __version__, cli
+from kimi_monitor.kimicli_auth import KimiCLIAuth
+
+
+@pytest.fixture(autouse=True)
+def isolated_config(tmp_path, monkeypatch):
+    """Keep CLI tests away from the user's settings and credentials."""
+    monkeypatch.chdir(tmp_path)
+    config = tmp_path / "monitor"
+    kimi = tmp_path / ".kimi"
+    monkeypatch.setattr(cli, "CONFIG_DIR", config)
+    monkeypatch.setattr(cli, "CONFIG_FILE", config / "config.json")
+    monkeypatch.setattr(KimiCLIAuth, "KIMI_CONFIG_DIR", kimi)
+    monkeypatch.setattr(KimiCLIAuth, "CREDENTIALS_DIR", kimi / "credentials")
+    for name in ("KIMI_API_KEY", "MOONSHOT_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
 
 
 class TestCLIHelp:
@@ -36,31 +51,21 @@ class TestCLIHelp:
 class TestCLICheckKimicli:
     """Test --check-kimicli command."""
     
-    @patch('kimi_monitor.cli.KimiCLIAuth')
-    def test_check_kimicli_installed(self, mock_auth_class):
-        """Test check when kimi-cli is installed."""
-        mock_auth = MagicMock()
-        mock_auth.is_installed.return_value = True
-        mock_auth.is_authenticated.return_value = True
-        mock_auth_class.return_value = mock_auth
-        
-        runner = CliRunner()
-        result = runner.invoke(main, ['--check-kimicli'])
-        
+    def test_check_kimicli_installed(self):
+        KimiCLIAuth.CREDENTIALS_DIR.mkdir(parents=True)
+        token = "eyJlocal_test_only"
+        (KimiCLIAuth.CREDENTIALS_DIR / "kimi-code.json").write_text(
+            json.dumps({"access_token": token})
+        )
+        result = CliRunner().invoke(main, ["--check-kimicli"])
         assert result.exit_code == 0
-        mock_auth.print_status.assert_called_once()
-    
-    @patch('kimi_monitor.cli.KimiCLIAuth')
-    def test_check_kimicli_not_installed(self, mock_auth_class):
-        """Test check when kimi-cli is not installed."""
-        mock_auth = MagicMock()
-        mock_auth.is_installed.return_value = False
-        mock_auth_class.return_value = mock_auth
-        
-        runner = CliRunner()
-        result = runner.invoke(main, ['--check-kimicli'])
-        
+        assert "Authenticated" in result.output
+        assert token not in result.output
+
+    def test_check_kimicli_not_installed(self):
+        result = CliRunner().invoke(main, ["--check-kimicli"])
         assert result.exit_code == 0
+        assert "not installed" in result.output
 
 
 class TestCLIOptions:
@@ -170,8 +175,7 @@ class TestCLIRunOnce:
         mock_monitor_class.return_value = mock_monitor
         
         runner = CliRunner()
-        with runner.isolated_filesystem():
-            result = runner.invoke(main, ['--once'])
+        result = runner.invoke(main, ['--once'])
         
         # Should fail with exit code 1
         assert result.exit_code == 1
@@ -204,8 +208,7 @@ class TestE2EWorkflow:
         
         # Run without KIMI_API_KEY (should use kimi-cli)
         runner = CliRunner()
-        with runner.isolated_filesystem():
-            result = runner.invoke(main, ['--once', '--theme', 'dark'])
+        result = runner.invoke(main, ['--once', '--theme', 'dark'])
         
         assert result.exit_code == 0
         # Verify that KimiMonitor was created with correct config
@@ -214,33 +217,22 @@ class TestE2EWorkflow:
         assert call_args.theme == "dark"
     
     @patch('kimi_monitor.cli.KimiMonitor')
-    @patch('kimi_monitor.cli.KimiCLIAuth')
-    @patch('kimi_monitor.cli.save_config')
-    def test_config_persistence(self, mock_save, mock_auth_class, mock_monitor_class):
-        """Test that configuration is saved correctly."""
-        mock_auth = MagicMock()
-        mock_auth.is_installed.return_value = False
-        mock_auth_class.return_value = mock_auth
-        
-        mock_usage = MagicMock()
-        mock_monitor = MagicMock()
-        mock_monitor.run_once.return_value = mock_usage
-        mock_monitor_class.return_value = mock_monitor
-        
+    def test_config_persistence(self, mock_monitor_class):
+        """Check the actual file produced by the CLI, including key removal."""
         runner = CliRunner()
-        with runner.isolated_filesystem():
-            with patch.dict('os.environ', {'KIMI_API_KEY': 'sk-test'}):
-                result = runner.invoke(main, [
-                    '--once',
-                    '--theme', 'dark',
-                    '--refresh-rate', '5',
-                    '--timezone', 'Asia/Taipei'
-                ])
-        
+        with patch.dict('os.environ', {'KIMI_API_KEY': 'sk-test'}):
+            result = runner.invoke(main, [
+                '--once',
+                '--theme', 'dark',
+                '--refresh-rate', '5',
+                '--timezone', 'Asia/Taipei'
+            ])
+
         assert result.exit_code == 0
-        # Verify config was saved (without API key)
-        mock_save.assert_called_once()
-        saved_config = mock_save.call_args[0][0]
+        assert mock_monitor_class.call_args.args[0].api_key == 'sk-test'
+        contents = cli.CONFIG_FILE.read_text()
+        assert 'sk-test' not in contents
+        saved_config = json.loads(contents)
         assert saved_config['theme'] == 'dark'
         assert saved_config['refresh_rate'] == 5
         assert saved_config['timezone'] == 'Asia/Taipei'

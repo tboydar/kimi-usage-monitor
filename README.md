@@ -299,8 +299,12 @@ pip install -e ".[dev]"
 
 ### Run Tests / 執行測試
 
+The CLI tests use temporary settings and synthetic credentials. They check that saved preferences and status output omit the API key and OAuth token.
+
+CLI 測試使用暫存設定和模擬憑證，確認偏好設定不會保存 API 金鑰，狀態輸出也不會顯示 OAuth 權杖。
+
 ```bash
-pytest
+python -m pytest
 ```
 
 ### Code Formatting / 程式碼格式化
@@ -539,6 +543,10 @@ stateDiagram-v2
 ---
 
 ## 🧪 Test Matrix / 測試矩陣
+
+The diagram lists intended test targets. See the actual run logs for verified platforms.
+
+下圖列出預計涵蓋的環境，實際通過的平台以測試紀錄為準。
 
 ```mermaid
 %%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#667eea', 'primaryTextColor': '#fff', 'primaryBorderColor': '#764ba2'}}}%%

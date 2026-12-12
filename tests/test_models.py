@@ -1,6 +1,7 @@
 """Tests for models module."""
 
 import pytest
+from unittest.mock import patch
 from datetime import datetime, timezone, timedelta
 
 from kimi_monitor.models import UsageData, Config, DailyUsage, SessionData, MonthlyUsage
@@ -45,7 +46,6 @@ class TestUsageData:
         # Patch datetime.now to return fixed time
         with patch('kimi_monitor.models.datetime') as mock_datetime:
             mock_datetime.now.return_value = fixed_now
-            mock_datetime.__sub__ = datetime.__sub__
             assert usage.days_until_expiry == 30
     
     def test_days_until_expiry_none(self):

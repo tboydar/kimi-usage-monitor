@@ -39,7 +39,9 @@ class TestKimiMonitorSignalHandling:
         monitor._running = True
         
         # Simulate signal
-        monitor._signal_handler(signal.SIGINT, None)
+        with pytest.raises(SystemExit) as exc:
+            monitor._signal_handler(signal.SIGINT, None)
+        assert exc.value.code == 0
         
         assert monitor._running is False
 
@@ -52,13 +54,15 @@ class TestKimiMonitorFetchData:
         """Test successful data fetch."""
         mock_api = MagicMock()
         mock_api.get_usage.return_value = mock_usage_data
+        mock_api.get_daily_usage.return_value = []
         mock_api_class.return_value = mock_api
         
         monitor = KimiMonitor(mock_config)
         result = monitor._fetch_data()
         
         assert result == mock_usage_data
-        assert monitor._daily_data == []  # Empty because we mocked get_daily_usage to fail
+        mock_api.get_daily_usage.assert_called_once_with(days=7)
+        assert monitor._daily_data == []
     
     @patch('kimi_monitor.monitor.KimiAPI')
     def test_fetch_data_api_error(self, mock_api_class, mock_config):
@@ -239,5 +243,7 @@ class TestKimiMonitorFullRun:
         # Should not raise
         monitor.run()
         
+        mock_sleep.assert_called_once_with(mock_config.refresh_rate)
+        assert monitor.ui.update_live.called
         assert monitor.ui.start_live.called
         assert monitor.ui.stop_live.called

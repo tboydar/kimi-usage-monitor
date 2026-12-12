@@ -249,9 +249,7 @@ class TestKimiUIMainLayout:
         layout = ui.create_main_layout(mock_usage_data, mock_daily_usage)
         
         assert layout is not None
-        assert "header" in layout
-        assert "main" in layout
-        assert "footer" in layout
+        assert [child.name for child in layout.children] == ["header", "main", "footer"]
     
     def test_create_main_layout_no_daily(self, mock_config, mock_usage_data):
         """Test main layout without daily data."""

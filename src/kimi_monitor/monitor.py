@@ -4,7 +4,7 @@ import time
 import signal
 import logging
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 from pathlib import Path
 
@@ -44,14 +44,13 @@ class KimiMonitor:
         logger.info("Received shutdown signal")
         self._running = False
         # 立即退出 / Exit immediately
-        import sys
         sys.exit(0)
     
     def _should_fetch_daily(self) -> bool:
         """Check if daily data should be fetched."""
         if not self._last_daily_fetch:
             return True
-        return datetime.now() - self._last_daily_fetch > timedelta(minutes=5)
+        return datetime.now(self._last_daily_fetch.tzinfo) - self._last_daily_fetch > timedelta(minutes=5)
     
     def _fetch_data(self) -> Optional[UsageData]:
         """Fetch usage data.
@@ -65,7 +64,7 @@ class KimiMonitor:
             # Fetch daily data if needed
             if self._should_fetch_daily():
                 self._daily_data = self.api.get_daily_usage(days=7)
-                self._last_daily_fetch = datetime.now()
+                self._last_daily_fetch = datetime.now(timezone.utc)
             
             return usage
             
@@ -145,7 +144,6 @@ class KimiMonitor:
                 self._running = True
                 try:
                     while self._running:
-                        import time
                         time.sleep(0.1)
                 except KeyboardInterrupt:
                     self._running = False
